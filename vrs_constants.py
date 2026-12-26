@@ -31,7 +31,7 @@ VORHERSAGE_HILFE = {
     "25 % falsch": "Jede Vorhersage wird mit 25 % Wahrscheinlichkeit durch eine zufällige Zeit ersetzt (im Mittel jede vierte).",
     "50 % falsch": "Jede Vorhersage wird mit 50 % Wahrscheinlichkeit durch eine zufällige Zeit ersetzt (im Mittel jede zweite).",
     "alle zufällig": "Alle Vorhersagen sind zufällige Zeiten: die Vorhersage trägt keine Information.",
-    "gegnerisch": "Eine Seite, die bald kommt, sieht fern aus, und umgekehrt: die umgekehrte Ordnung der wahren Ankunftszeiten, für die ungeschützte Regel nahezu die schlechteste.",
+    "gegnerisch": "Je Anfrage gespiegelt: Eine Seite, die bald wiederkommt, wird als fern gemeldet, und umgekehrt.",
 }
 RANDOM_SPAN = 100              # zufällige Vorhersage: 1 bis RANDOM_SPAN Schritte voraus
 GEGNER_CAP = 5000
@@ -71,6 +71,6 @@ PRESET_HELP = {
     "Falsche Vorhersage (50 %)": "Mit 50 % Wahrscheinlichkeit ist die Vorhersage vertauscht: das Vertrauen kostet mehr als die Break-even-Regel ohne Vorhersage.",
     "Ohne Vorhersage (λ = 1)": "Die Break-even-Regel: kauft am Tag B, ignoriert die Vorhersage und gilt in jedem Fall.",
     "Arbeitsmengen, 25 % falsch": "Auf Arbeitsmengen kippt die ungeschützte Vorhersage schon bei einem Viertel falscher Vorhersagen weit über LRU.",
-    "Gegnerische Vorhersage": "Die umgekehrte Ordnung der Ankunftszeiten, für die ungeschützte Regel nahezu die schlechteste Vorhersage: sie wird mehrfach so teuer wie LRU, der Marker bleibt beschränkt.",
+    "Gegnerische Vorhersage": "Bald wiederkehrende Seiten werden als fern gemeldet und umgekehrt: Die ungeschützte Regel wird mehrfach so teuer wie LRU, der Marker bleibt beschränkt.",
     "Zipf, exakt (Verfolger)": "Der Verfolger folgt bei richtiger Vorhersage der Vorhersage und ist optimal.",
 }

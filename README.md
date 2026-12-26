@@ -15,7 +15,7 @@ Eine Vorhersage sagt, wie lange ein Gerät gebraucht wird oder wann eine Seite w
 ## Modell
 
 **Teil A (Mieten oder Kaufen).** Miete 1 je Tag, Kaufpreis B. Die Nutzung dauert x Tage; das Optimum mit Vorwissen kostet min(x, B). Die Vorhersage sagt „lang“ (x ≥ B) oder „kurz“. Die Regel kauft bei „lang“ am Tag ⌈λB⌉, bei „kurz“ am Tag ⌈B/λ⌉; λ = 1 ist die Break-even-Regel ohne Vorhersage. Die Dauern: zur Hälfte lang (3B bis 8B − 1 Tage), zur Hälfte kurz (1 bis B − 1 Tage); mit Wahrscheinlichkeit p ist die Vorhersage vertauscht. **Alle Zahlen in Teil A sind exakt gerechnet.**
-**Teil B (Paging).** Folgen aus der Paging-Demo (Zipf mit 4k Seiten, Arbeitsmengen mit k + 2, Schleife mit Fremdzugriffen über k + 1), 6000 Anfragen. Zu jeder Anfrage gibt die Vorhersage an, wann dieselbe Seite wieder kommt. Vier Verfahren: **LRU** (ohne Vorhersage), **Vorhersage ungeschützt** (verdränge die Seite, die laut Vorhersage am spätesten kommt; mit richtigen Vorhersagen ist das Belady), **Marker mit Vorhersage** (nur Seiten, die seit Phasenbeginn nicht angefragt wurden, dürfen weichen, unter ihnen nach der Vorhersage) und **Verfolger** (folgt träge dem besseren von „ungeschützt“ und LRU, Wechsel erst bei mehr als k Fehlern Vorsprung; eigene einfache Fassung). Die Vorhersage ist **gespielt**: exakt, mit Quote durch eine zufällige Zeit ersetzt, ganz zufällig oder gegnerisch (nahe Ankunft sieht fern aus). Formeln im 📐-Expander der App.
+**Teil B (Paging).** Folgen aus der Paging-Demo (Zipf mit 4k Seiten, Arbeitsmengen mit k + 2, Schleife mit Fremdzugriffen über k + 1), 6000 Anfragen. Zu jeder Anfrage gibt die Vorhersage an, wann dieselbe Seite wieder kommt. Vier Verfahren: **LRU** (ohne Vorhersage), **Vorhersage ungeschützt** (verdränge die Seite, die laut Vorhersage am spätesten kommt; mit richtigen Vorhersagen ist das Belady), **Marker mit Vorhersage** (nur Seiten, die seit Phasenbeginn nicht angefragt wurden, dürfen weichen, unter ihnen nach der Vorhersage; das ist der naheliegende Ansatz bei Lykouris und Vassilvitskii, nicht deren Predictive Marker) und **Verfolger** (folgt träge dem besseren von „ungeschützt“ und LRU, Wechsel erst bei mehr als k Fehlern Vorsprung; eigene einfache Fassung). Die Vorhersage ist **gespielt**: exakt, mit Quote durch eine zufällige Zeit ersetzt, ganz zufällig oder gegnerisch (nahe Ankunft sieht fern aus). Formeln im 📐-Expander der App.
 
 ## Methodik
 
@@ -37,7 +37,7 @@ Alle Zahlen in `tests/test_claims.py` nachgerechnet. Teil A ist exakt gerechnet;
 | Kompromisskurve (A1, B = 20)? | λ = 0,10 / 0,25 / 0,50 / 0,75 / 1,00: Konsistenz **1,05 / 1,20 / 1,45 / 1,70 / 1,95**, Robustheit **10,95 / 4,95 / 2,95 / 2,30 / 1,95**; beide liegen unter den Schranken 1 + λ und 1 + 1/λ. Bei λ = 1 sind beide 1,95 = 2 − 1/B (Break-even). |
 | Wie viel Vertrauen lohnt (A2)? | Erwarteter Quotient bei Fehlerquote 0 / 10 / 25 / 50 % und λ = 0,10: 1,03 / 1,36 / 1,85 / **2,67**; bei λ = 0,50: 1,30 / 1,43 / 1,61 / 1,93; bei λ = 1,00 stets **1,63**. Für diese Dauerverteilung und B = 20 ist das beste λ 0,10 / 0,10 / **0,65** / **1,00** (bei 25 % schlägt es die Break-even-Regel nur um 2 %). |
 | Wenn die Vorhersage geraten ist (50 % falsch)? | λ = 0,25 kostet das **2,44**-Fache des Optimums (Preset), die Break-even-Regel ohne Vorhersage 1,63. Bei richtiger Vorhersage zahlt λ = 0,25 nur 1,13. |
-| Arbeitsmengen (B1), Vorhersage ungeschützt? | Fehler / Belady bei exakt / 5 % / 25 % / 50 % falsch / alle zufällig / gegnerisch: **1,00 / 1,68 / 6,29 / 7,75 / 9,26 / 9,74**; LRU konstant **2,09**. Auf Arbeitsmengen mit k = 10 ist die ungeschützte Regel ab 25 % falscher Vorhersagen klar schlechter als LRU; bei k = 4 liegt sie bei 25 % nur in 14 von 20 Seeds über LRU, auf Zipf und Schleife nicht. |
+| Arbeitsmengen (B1), Vorhersage ungeschützt? | Fehler / Belady bei exakt / 5 % / 25 % / 50 % falsch / alle zufällig / gegnerisch: **1,00 / 1,68 / 6,29 / 7,75 / 9,26 / 9,74**; LRU konstant **2,09**. Auf Arbeitsmengen mit k = 10 liegt die ungeschützte Regel bei 25 % und bei 50 % falschen Vorhersagen in 20 von 20 Seeds über LRU; bei k = 4 liegt sie bei 25 % nur in 14 von 20 Seeds über LRU. |
 | Arbeitsmengen, Marker mit Vorhersage? | 1,15 / 1,26 / 1,58 / 1,83 / 2,11 / **2,92**: fällt weich, liegt bis 50 % falsch unter LRU (2,09); bei lauter zufälligen Vorhersagen etwa gleich (2,11 gegen 2,09), bei gegnerischen darüber. |
 | Arbeitsmengen, Verfolger? | 1,00 / 1,68 / **2,12** / 2,12 / 2,12 / 2,12: bei richtiger Vorhersage optimal, ab 25 % falsch etwa gleich LRU (bei 5 % folgt er noch der Vorhersage: 1,68); bei 5 % bis 50 % falsch liegt er über dem Marker, bei lauter zufälligen Vorhersagen gleichauf; darunter nur bei exakter und bei gegnerischer Vorhersage (2,12 gegen 2,92). |
 | Zipf (B1)? | Ungeschützt 1,00 / 1,06 / 1,29 / 1,58 / 2,15 / 2,82, Marker 1,47 / 1,49 / 1,56 / 1,64 / 1,79 / 2,11, LRU 1,75: Hier schadet die falsche Vorhersage der ungeschützten Regel am wenigsten. |
@@ -49,20 +49,20 @@ Alle Zahlen in `tests/test_claims.py` nachgerechnet. Teil A ist exakt gerechnet;
 ## Ehrliche Grenzen
 
 - Die Demo ist **nur an erfundenen Folgen und gespielten Vorhersagen** geprüft; ein echter Vorhersager hat Fehler, die mit der Lage zusammenhängen. Ein Fehlermaß η und seine Wirkung auf die Garantie stehen nur in der Literatur.
-- **Kauftag-Regel:** ⌈λB⌉ bei „lang“ und ⌈B/λ⌉ bei „kurz“ habe ich aus dem Gedächtnis eingesetzt; die Auszüge der Websuche nennen nur die Quotienten 1 + λ und 1 + 1/λ, nicht die Regel. Die Messung hält beide Schranken ein; das stützt die Regel, belegt aber nicht die Quelle.
+- **Kauftag-Regel:** ⌈λB⌉ bei „lang“ und ⌈B/λ⌉ bei „kurz“ ist Algorithmus 2 bei Purohit, Svitkina und Kumar; ihr Theorem 2.2 sagt für λ zwischen 0 und 1 (1 + λ)-Konsistenz und (1 + 1/λ)-Robustheit zu. λ = 1 (Break-even-Regel) lässt die Demo zusätzlich zu. Unter den deterministischen Verfahren geht es für große B nicht besser: Wer (1 + λ)-konsistent ist, ist mindestens (1 + 1/λ)-robust (Wei und Zhang, Theorem 1.1).
 - **Verfolger:** eigene einfache Fassung (träge nachahmen, Sperre k), keine nachgebaute Arbeit. Er sichert nur gegen LRU ab.
-- **Wenige falsche Vorhersagen:** Ob die ungeschützte Regel bei 5 % falschen Vorhersagen schon über LRU liegt, hängt von der Ziehung der falschen Vorhersagen ab (hier im Mittel unter LRU: 1,68 gegen 2,09; eine andere Ziehung in der Vormessung lag darüber). Aussagen gelten daher erst ab 25 % (bei k = 10).
+- **Wenige falsche Vorhersagen:** Ob die ungeschützte Regel bei 5 % falschen Vorhersagen schon über LRU liegt, hängt vom Seed ab (Arbeitsmengen, k = 10: im Mittel der vier Seeds darunter, 1,68 gegen 2,09, einzeln in 9 von 20 Seeds darüber). Aussagen gelten daher erst ab 25 %.
 - **Bestes λ** setzt voraus, dass man die Fehlerquote kennt; in der Praxis muss man sie schätzen.
-- Die **Primärquellen wurden nicht eingesehen**; es liegen nur Auszüge der Websuche vor (**offen**). Deshalb gibt es keinen Literaturtest.
-- Nicht modelliert: gelernte Vorhersager, randomisierte Verfahren mit Vorhersage, die optimale Kompromisskurve der Folgearbeit, Vorhersagen für k-Server, Packen und Allokation.
+- **Zipf und Schleife:** Auf Zipf liegt die ungeschützte Regel im Mittel der vier Seeds erst bei lauter zufälligen und bei gegnerischen Vorhersagen über LRU, auf der Schleife bei keiner der sechs Vorhersagearten.
+- Nicht modelliert: gelernte Vorhersager, randomisierte Verfahren mit Vorhersage (mit Zufall ist bei Mieten oder Kaufen ein besserer Kompromiss möglich, Purohit u. a., Algorithmus 3), Vorhersagen für k-Server, Packen und Allokation.
 
 ## Verifikation
 
-- **Umfang:** siehe `pytest --collect-only -q tests`, rund 160 Sekunden lokal (eigene Messung, 247 Tests).
+- **Umfang:** siehe `pytest --collect-only -q tests`, 253 Tests, rund anderthalb Minuten lokal (eigene Messung).
 - **Kern von Hand** (`tests/test_algorithm.py`): Kauftage (inklusive der Rundung 0,15 · 20), Kosten, Konsistenz und Robustheit bei λ = 1 und λ = 0,5, die Erwartung bei B = 10 für drei Fälle, LRU und Belady auf sechs Anfragen, nächste Ankunft, ungeschützt gegen Marker (verschiedene Verdrängung), der Verfolger.
 - **Orakel** (`tests/test_oracle_vorhersagen.py`): Kosten gegen eine **tagweise Simulation**; Konsistenz und Robustheit gegen Brute-Force; die Erwartung gegen eine Aufzählung aller (Dauer, Vorhersage) mit exakten Brüchen; Belady und LRU gegen zweite Fassungen (Positionslisten, Listen-LRU); Belady gegen die **Aufzählung aller Verdrängungsentscheidungen** auf 60 kleinen Folgen; **die ungeschützte Regel mit exakter Vorhersage gegen Belady**.
 - **Eigenschaften** (`tests/test_eigenschaften_vorhersagen.py`): Konsistenz ≤ 1 + λ und Robustheit ≤ 1 + 1/λ für alle B und λ der Reglerauswahl; kleineres λ (mehr Vertrauen) verbessert die Konsistenz und verschlechtert die Robustheit; λ = 1 ist von p unabhängig; das beste λ wächst mit p; **jedes Marker-Verfahren hat höchstens k · OPT + k Fehler, auch mit gegnerischer Vorhersage** (alle Folgen, alle Vorhersagen); der Verfolger hält in den Tests die Schranke „bestes der beiden plus k · (Wechsel + 2)“; bei exakter Vorhersage ist er Belady und wechselt nie.
-- **Literatur:** kein Referenzwert-Test (siehe oben, **offen**).
+- **Literatur:** Die Schranken 1 + λ und 1 + 1/λ (Purohit u. a., Theorem 2.2) und die Marker-Schranke (jedes Marker-Verfahren ist k-kompetitiv, Lykouris und Vassilvitskii, Abschnitt 3.2) sind als Eigenschaftstests geprüft.
 - **Verdikte** (`tests/test_verdicts.py`): jede Zahl und jede Verzweigung der Texte. **Claims** (`tests/test_claims.py`): jede Zahl dieser README.
 - **Presets, Layout, Oberfläche:** vollständig, Werte in den Reglergrenzen; Permalink übernimmt gültige Werte und begrenzt ungültige; Schnellstart oben in der Seitenleiste, aktives Preset hervorgehoben; AppTest-Rauchtest (jeder Button, jeder Regler an beiden Grenzen, jede Auswahl jedes Auswahlfelds); Footer; Laufzeit-Importe.
 - **Browser:** im Desktop-Browser durchgeklickt (Standard und „Arbeitsmengen, 25 % falsch“, Seitenleiste, Diagramme aus Teil A und B, Experiment B1); die übrigen vier Presets nur im AppTest-Rauchtest. Nicht mit echtem Touch-Gerät getestet.
@@ -89,10 +89,17 @@ Alle Zahlen in `tests/test_claims.py` nachgerechnet. Teil A ist exakt gerechnet;
 ## Bewusst nicht umgesetzt
 
 - **Gelernte Vorhersager** und echte Fehlermaße (η): die Vorhersage ist gespielt.
-- **Randomisierte Verfahren mit Vorhersage**, die **optimale Kompromisskurve** und primal-duale Verfahren.
+- **Randomisierte Verfahren mit Vorhersage** (darunter Algorithmus 3 bei Purohit u. a.), **Predictive Marker** (Lykouris und Vassilvitskii) und primal-duale Verfahren.
 - **Vorhersagen für k-Server, Packen, Allokation** und das Sekretärproblem mit Vorhersage.
-- **Online mit Rat** (Advice Complexity): wie viele Bits über die Zukunft nötig sind; ein eigenes, eher theoretisches Feld.
+- **Online mit Rat** (Advice Complexity).
 - **Echte Anfragedaten** und PDF-Export.
+
+## Quellen
+
+- M. Purohit, Z. Svitkina, R. Kumar, *Improving Online Algorithms via ML Predictions*, NeurIPS 2018; gelesen in der Fassung arXiv 2407.17712 (Abschnitte 1 und 2: Algorithmen 2 und 3, Theoreme 2.2 und 2.3).
+- A. Wei, F. Zhang, *Optimal Robustness-Consistency Trade-offs for Learning-Augmented Online Algorithms*, arXiv 2010.11443 (Abschnitte 1 und 2 zu Ski-Rental, Theorem 1.1).
+- T. Lykouris, S. Vassilvitskii, *Competitive Caching with Machine Learned Advice*, ICML 2018; gelesen in der Fassung arXiv 1802.05399 (Abschnitt 3: Propositionen 3.1 und 3.2, Marker und Predictive Marker).
+- M. Mitzenmacher, S. Vassilvitskii, *Algorithms with Predictions*, arXiv 2006.09123 (Ski-Rental und Paging).
 
 ## Lokal ausführen
 

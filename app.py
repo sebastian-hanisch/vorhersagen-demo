@@ -145,7 +145,7 @@ m2.metric("Ohne Vorhersage (λ = 1)", f"{a.breakeven:.2f}", delta="Break-even", 
 m3.metric("Konsistenz", f"{a.cons:.2f}", delta=f"Schranke {1 + lam:.2f}", delta_color="off", help="Schlechtester Quotient über alle Dauern, wenn die Vorhersage richtig ist.")
 m4.metric("Robustheit", f"{a.rob:.2f}", delta=f"Schranke {1 + 1 / lam:.2f}", delta_color="off", help="Schlechtester Quotient über alle Dauern, auch bei falscher Vorhersage.")
 st.plotly_chart(build_a_curve(int(b), settings), width="stretch", key="a_curve_chart")
-st.caption("Kosten der Regel über der tatsächlichen Dauer, für beide Vorhersagen, gegen das Optimum (gestrichelt). Der Abstand zum Optimum ist der Preis der Entscheidung ohne Vorwissen; bei der richtigen Vorhersage liegt die Linie dicht am Optimum, bei der falschen steigt sie bis zum Quotienten der Robustheit.")
+st.caption("Kosten der Regel über der tatsächlichen Dauer, für beide Vorhersagen, gegen das Optimum (gestrichelt). Der Abstand zum Optimum ist der Preis der Entscheidung ohne Vorwissen; bei richtiger Vorhersage bleibt die Kurve höchstens um den Faktor der Konsistenz über dem Optimum, bei falscher höchstens um den Faktor der Robustheit.")
 
 st.markdown("### ❓ Kernfrage A: Zahlt sich das Vertrauen aus?")
 kind, text = verdict_a(a)
@@ -205,7 +205,7 @@ getattr(st, kind)(text)
 st.markdown("---")
 
 st.subheader("🔬 Experiment B2: Gegnerische Vorhersage")
-st.caption("Die umgekehrte Ordnung der wahren Ankunftszeiten, für die ungeschützte Regel nahezu die schlechteste: Eine Seite, die bald kommt, sieht fern aus, und umgekehrt (k = 10, derselbe Lauf wie in B1).")
+st.caption("Je Anfrage gespiegelt: Gemeldet wird die Zeit t + 5001 − min(Abstand, 5000), eine Seite, die bald wiederkommt, sieht also fern aus, und umgekehrt (k = 10, derselbe Lauf wie in B1).")
 st.plotly_chart(build_gegner(rows_qu), width="stretch", key="gegner_chart")
 kind, text = verdict_gegner(rows_qu)
 getattr(st, kind)(text)
@@ -230,7 +230,7 @@ st.markdown(
 | **Die Vorhersage ist gespielt** (richtig, mit Quote falsch, gegnerisch) | Ein echter Vorhersager hat Fehler, die mit der Lage zusammenhängen; wie ein Fehlermaß η die Garantie verschiebt, steht nur in der Literatur, nicht in der Demo. | `forecast-interval-demo`, `forecast-combination-demo` |
 | **Die Fehlerquote ist bekannt** (Teil A, bestes λ) | Wer λ nach der wahren Fehlerquote wählt, kennt sie; in der Praxis muss sie geschätzt werden, und eine falsche Schätzung kostet wie zu viel Vertrauen (Experiment A2). | – |
 | **Eine Vorhersage je Seite und Anfrage** (Teil B) | Vorhersagen mit Konfidenz, Intervallen oder nur Rangfolgen sind eigene Modelle. | – |
-| **Der Verfolger kombiniert nur zwei Verfahren** | Er sichert gegen LRU ab, nicht gegen jede Alternative; auf Arbeitsmengen liegt der Marker bei 5 % bis 50 % falschen Vorhersagen unter dem Verfolger (um 14 bis 40 %, Experiment B1). | – |
+| **Der Verfolger kombiniert nur zwei Verfahren** | Er sichert gegen LRU ab, nicht gegen jede Alternative; auf Arbeitsmengen liegt der Marker bei 5 % bis 50 % falschen Vorhersagen um 14 bis 25 % unter dem Verfolger (Experiment B1). | – |
 | **Learning-augmented heißt hier: Online-Algorithmus mit Vorhersage** | Nicht verwechseln mit gelernten Modellen in verteilter Optimierung. | `ladcop-demo` |
 """
 )
@@ -240,9 +240,9 @@ with st.expander("⚠️ Annahmen, Grenzen und bekannte Probleme"):
         f"""
 **Annahmen.** Teil A: Miete 1 je Tag, Kaufpreis B; die Hälfte der Nutzungen dauert 3B bis {C.LONG_RANGE[1]}B − 1 Tage, die Hälfte 1 bis B − 1 Tage, jeweils gleich wahrscheinlich; mit der Fehlerquote p ist die Vorhersage vertauscht. Alle Erwartungen sind **exakt** (Summen). Konsistenz und Robustheit sind exakte Maxima über alle Dauern bis {C.X_FACTOR}B. Teil B: {C.LENGTH} Anfragen aus den Folgen der Paging-Demo (Größe aus k abgeleitet); zu jeder Anfrage gibt die Vorhersage die nächste Ankunftszeit der Seite an (exakt, mit Quote durch eine zufällige Zeit ersetzt oder gegnerisch). Die Fehlerzahlen sind **Stichproben mit festen Seeds**.
 
-**Grenzen.** Die Demo ist nur an erfundenen Folgen und gespielten Vorhersagen geprüft. Die Kauftag-Regel (⌈λB⌉ bei „lang“, ⌈B/λ⌉ bei „kurz“) ist aus dem Gedächtnis eingesetzt; sie reproduziert die in der Literatur genannten Quotienten 1 + λ und 1 + 1/λ, belegt aber nicht die Quelle. Der **Verfolger** ist eine eigene einfache Fassung (träge nachahmen, Wechsel erst bei mehr als k Fehlern Vorsprung), keine nachgebaute Arbeit. Bei exakter Vorhersage ist die ungeschützte Regel gleich Belady; die Schärfe der Robustheit in Teil B hängt von der Folge ab.
+**Grenzen.** Die Demo ist nur an erfundenen Folgen und gespielten Vorhersagen geprüft. Die Kauftag-Regel (⌈λB⌉ bei „lang“, ⌈B/λ⌉ bei „kurz“) ist Algorithmus 2 bei Purohit, Svitkina und Kumar; λ = 1 (Break-even) lässt die Demo zusätzlich zu. Der **Verfolger** ist eine eigene einfache Fassung (träge nachahmen, Wechsel erst bei mehr als k Fehlern Vorsprung), keine nachgebaute Arbeit. Bei exakter Vorhersage ist die ungeschützte Regel gleich Belady; die Schärfe der Robustheit in Teil B hängt von der Folge ab.
 
-**Bekannte Probleme und Unsicherheiten.** Ob die ungeschützte Regel bei **wenigen** falschen Vorhersagen schon über LRU liegt, hängt vom Seed ab (bei 5 % auf den Arbeitsmengen schwankt sie je nach Seed zwischen unter und über LRU); bei 25 % und mehr ist sie auf den Arbeitsmengen mit k = 10 klar schlechter (nicht auf Zipf oder der Schleife). Die Zahlen der Experimente B1 bis B3 sind Mittel über vier Seeds; das Ergebnis oben gilt für den gewählten einzelnen Seed.
+**Bekannte Probleme und Unsicherheiten.** Ob die ungeschützte Regel bei **wenigen** falschen Vorhersagen schon über LRU liegt, hängt vom Seed ab (auf den Arbeitsmengen mit k = 10 liegt sie bei 5 % in 9 von 20 Seeds über LRU, bei 25 % und bei 50 % in 20 von 20). Auf Zipf liegt sie im Mittel der vier Seeds erst bei lauter zufälligen und bei gegnerischen Vorhersagen über LRU, auf der Schleife bei keiner der sechs Vorhersagearten. Die Zahlen der Experimente B1 bis B3 sind Mittel über vier Seeds; das Ergebnis oben gilt für den gewählten einzelnen Seed.
         """
     )
 
@@ -271,7 +271,7 @@ $\bar c_M(d)$ der mittlere Aufwand über die Dauern in $M$.
 
 **Paging.** Die Vorhersage nennt zu jeder Anfrage die Zeit $\hat a_t$ der nächsten Anfrage derselben Seite. **Ungeschützt:** verdränge die Seite mit größtem $\hat a$ (mit $\hat a = a$ ist das Belady). **Marker:** wie ungeschützt, aber nur unter den unmarkierten Seiten (eine Seite wird bei Anfrage markiert, die Marken verfallen, wenn alle Seiten markiert sind); jedes Marker-Verfahren hat höchstens $k \cdot \mathrm{OPT} + k$ Fehler. **Verfolger:** der echte Speicher ahmt träge den Speicher des Verfolgten nach; Wechsel, wenn der andere um mehr als $k$ Fehler besser liegt.
 
-**Literatur (nicht nachgebaut; Auszüge per Websuche gesehen, Volltexte nicht eingesehen).** Konsistenz $1+\lambda$ und Robustheit $1+1/\lambda$ für Mieten oder Kaufen mit Vorhersage: M. Purohit, Z. Svitkina, R. Kumar, *Improving Online Algorithms via ML Predictions* (NeurIPS 2018). Paging mit Vorhersage: T. Lykouris, S. Vassilvitskii, *Competitive Caching with Machine Learned Advice* (ICML 2018, J. ACM 2021). Überblick: M. Mitzenmacher, S. Vassilvitskii, *Algorithms with Predictions* (CACM 2022). Hier sind die Zahlen durch vollständiges Durchrechnen und Stichproben belegt, nicht bewiesen.
+**Literatur.** Kauftag-Regel und Schranken $1+\lambda$, $1+1/\lambda$: M. Purohit, Z. Svitkina, R. Kumar, *Improving Online Algorithms via ML Predictions* (NeurIPS 2018; gelesen in der Fassung arXiv 2407.17712), Algorithmus 2 und Theorem 2.2. Kein deterministisches Verfahren ist für große $B$ besser: Wer $(1+\lambda)$-konsistent ist, ist mindestens $(1+1/\lambda)$-robust (A. Wei, F. Zhang, *Optimal Robustness-Consistency Trade-offs for Learning-Augmented Online Algorithms*, arXiv 2010.11443, Theorem 1.1). Paging: T. Lykouris, S. Vassilvitskii, *Competitive Caching with Machine Learned Advice* (ICML 2018; arXiv 1802.05399): Blindes Befolgen der Vorhersage ist nicht robust (Proposition 3.1); „Marker mit Vorhersage“ ist der dort in Abschnitt 3.2 als naheliegend beschriebene Ansatz, nicht deren Predictive Marker. Überblick: M. Mitzenmacher, S. Vassilvitskii, *Algorithms with Predictions*, arXiv 2006.09123. Die Zahlen der Demo sind durchgerechnet und gemessen, nicht bewiesen.
         """
     )
 

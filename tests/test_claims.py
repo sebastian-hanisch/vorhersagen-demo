@@ -88,6 +88,32 @@ def test_presets_teil_b():
     assert [r2(g.ratios[n]) for n in C.VERFAHREN] == [2.06, 9.62, 2.95, 2.09]
 
 
+def test_marker_unter_verfolger_in_prozent(quali):
+    mark = _col(quali, "Arbeitsmengen", MARK)
+    by = {r["Vorhersage"]: r for r in quali if r["Folge"] == "Arbeitsmengen"}
+    pct = [round(100 * (1 - by[v][MARK] / by[v][FOLG])) for v in VORH[1:4]]          # 5 %, 25 %, 50 % falsch
+    assert pct == [25, 25, 14] and len(mark) == 6                                 # App: „um 14 bis 25 % unter dem Verfolger“
+
+
+def _seeds_ueber_lru(k, vorhersage, seeds=20):
+    n = 0
+    for seed in range(seeds):
+        flags, _, _ = ev.run_b("Arbeitsmengen", k, vorhersage, seed)
+        n += sum(flags[UNG]) > sum(flags[LRU])
+    return n
+
+
+@pytest.mark.parametrize("k, vorhersage, erwartet", [(10, "5 % falsch", 9), (10, "25 % falsch", 20), (10, "50 % falsch", 20), (4, "25 % falsch", 14)])
+def test_seeds_mit_ungeschuetzt_ueber_lru(k, vorhersage, erwartet):
+    assert _seeds_ueber_lru(k, vorhersage) == erwartet
+
+
+def test_zipf_und_schleife_gegen_lru(quali):
+    ueber = [v for v in VORH if next(r for r in quali if r["Folge"] == "Zipf" and r["Vorhersage"] == v)[UNG] > 1.75]
+    assert ueber == ["alle zufällig", "gegnerisch"]
+    assert all(r[UNG] < r[LRU] for r in quali if r["Folge"] == "Schleife mit Fremdzugriffen")
+
+
 def test_zahlen_der_methodik():
     assert C.LENGTH == 6000 and C.EXP_SEEDS == 4 and C.EXP_K == 10 and C.DEFAULT_B == 20 and C.X_FACTOR == 30
     assert C.FEHLER_PS == (0.0, 0.1, 0.25, 0.5) and C.LONG_RANGE == (3, 8) and C.SHARE_LONG == 0.5
