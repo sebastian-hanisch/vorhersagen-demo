@@ -93,6 +93,17 @@ Beide Teile haben ihre eigenen Regler in der Seitenleiste. Weiter unten: die **K
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/der-prognose-trauen-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Eine **Vorhersage** kann helfen oder schaden. Beim Mieten oder Kaufen sagt sie, ob ein Gerät lange gebraucht wird. Wer ihr stark folgt, spart, wenn sie stimmt, und zahlt drauf, wenn sie irrt. Ein Regler legt fest, wie weit man ihr folgt. Im zweiten Teil sagt die Vorhersage, wann jeder Artikel wieder gebraucht wird. Wer ihr blind folgt, behält auch Artikel, die angeblich bald drankommen und doch nie mehr gebraucht werden. Eine abgesicherte Regel schützt davor, kostet aber etwas, wenn die Vorhersage stimmt. Die Beispiele sind erfunden, die Vorhersagen nachgestellt und nicht aus Daten gelernt.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/der-prognose-trauen-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert Online-Algorithmen mit Vorhersage", expanded=True):
     st.markdown(
         """
@@ -249,6 +260,25 @@ with st.expander("⚠️ Annahmen, Grenzen und bekannte Probleme"):
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/der-prognose-trauen-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist eine Vorhersage von unbekannter Güte, gesucht ist eine Regel, die gut ist, wenn die Vorhersage stimmt, und erträglich bleibt, wenn sie irrt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $B$ | Kaufpreis in Tagesmieten |
+| $x$ | tatsächliche Nutzungsdauer in Tagen |
+| $\hat y$ | Vorhersage der Dauer: „lang“ (mindestens $B$ Tage) oder „kurz“ |
+| $\lambda$ | Vertrauen in die Vorhersage: klein heißt viel Vertrauen, 1 heißt, sie zu ignorieren |
+| $p$ | Fehlerquote: Anteil der vertauschten Vorhersagen |
+| $\mathrm{OPT}$ | Kosten, wenn man die Zukunft kennt |
+| $k$ | Zahl der Speicherplätze beim Paging |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/der-prognose-trauen-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Lesehilfe.** Ein Online-Verfahren entscheidet ohne Kenntnis der Zukunft; eine **Vorhersage** $\hat y$ der Zukunft steht zur Verfügung, ist aber nicht verlässlich. Gütemaß ist das Verhältnis der Kosten des Verfahrens zu denen des Offline-Optimums.
